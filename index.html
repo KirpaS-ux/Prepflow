@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrepFlow — Turn your lecture backlog into a daily plan</title>
+<meta name="description" content="PrepFlow helps JEE and NEET aspirants clear lecture backlogs, plan realistic study days, and never miss a revision.">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f766e'/%3E%3Cpath d='M7 20c3-6 6-6 9 0s6 6 9 0' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='25' cy='10' r='2.6' fill='%23fbbf24'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --surface-2:#faf9f6; --ink:#1b1f2a; --ink-2:#3b4252; --muted:#6b7280;
+  --line:#e8e5dd; --accent:#0f766e; --accent-2:#115e59; --accent-soft:#e0f2ef;
+  --amber:#b45309; --amber-soft:#fdf3dc; --rose:#be123c; --rose-soft:#fde8ec; --green:#15803d; --green-soft:#e3f5e8;
+  --radius:14px; --shadow:0 1px 2px rgba(20,24,35,.04),0 4px 16px rgba(20,24,35,.05);
+  --font:ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12151b; --surface:#1a1e26; --surface-2:#161a21; --ink:#e8eaf0; --ink-2:#c5cad6; --muted:#8b93a5;
+  --line:#2a303c; --accent:#2dd4bf; --accent-2:#5eead4; --accent-soft:#163a37;
+  --amber:#fbbf24; --amber-soft:#3a2f14; --rose:#fb7185; --rose-soft:#3b1a22; --green:#4ade80; --green-soft:#16301f;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25);
+}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+/* nav */
+.nav{position:sticky;top:0;height:100vh;padding:22px 14px;border-right:1px solid var(--line);background:var(--surface-2);display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:19px;letter-spacing:-.02em;padding:0 8px}
+.brand small{display:block;font-weight:500;font-size:11.5px;color:var(--muted);letter-spacing:0}
+.nav nav{display:flex;flex-direction:column;gap:3px}
+.nav-btn{display:flex;align-items:center;gap:11px;border:0;background:none;padding:9px 11px;border-radius:10px;cursor:pointer;color:var(--ink-2);font-weight:550;text-align:left;transition:background .15s,color .15s}
+.nav-btn svg{width:18px;height:18px;flex:none;opacity:.8}
+.nav-btn:hover{background:var(--line)}
+.nav-btn.active{background:var(--accent-soft);color:var(--accent-2)}
+.nav-btn .pill{margin-left:auto;font-size:11px;font-weight:700;background:var(--rose);color:#fff;border-radius:99px;padding:0 7px;line-height:18px}
+.nav-foot{margin-top:auto;padding:14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.nav-foot b{display:block;font-size:26px;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+/* main */
+main{padding:28px clamp(16px,4vw,44px) 90px;max-width:1180px;width:100%}
+.top{margin-bottom:22px}
+.top h1{margin:0;font-size:27px;letter-spacing:-.025em}
+.top p{margin:4px 0 0;color:var(--muted)}
+.tab{display:none}
+.tab.active{display:block;animation:fadeUp .32s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:15px;letter-spacing:-.01em}
+.card h3 .muted{font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2>.card{margin-bottom:0}
+.grid2+.grid2,.grid2+.card,.stats+.grid2{margin-top:16px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.stat .k{font-size:12.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.stat .v{font-size:27px;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:2px 0}
+.stat .v span{font-size:15px;color:var(--muted);font-weight:600}
+.stat .s{font-size:13px;color:var(--muted)}
+.bar{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;border-radius:inherit;background:var(--accent);width:0;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+/* forms */
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:650;color:var(--ink-2)}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=search],select{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:9px 11px;min-width:0;width:100%;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.form-grid{display:grid;grid-template-columns:1.1fr 1.4fr .7fr .8fr .9fr 1.2fr auto;gap:10px;align-items:end}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 15px;font-weight:650;cursor:pointer;transition:transform .08s,background .15s,border-color .15s;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.btn.primary{color:#062723}}
+.btn.primary:hover{background:var(--accent-2)}
+.btn.ghost{border-color:transparent;background:none}
+.btn.danger{color:var(--rose)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.icon-btn{border:0;background:none;cursor:pointer;color:var(--muted);padding:5px;border-radius:7px;line-height:0}
+.icon-btn:hover{background:var(--line);color:var(--ink)}
+.icon-btn svg{width:16px;height:16px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 14px}
+.toolbar input[type=search]{max-width:260px}
+.toolbar select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--surface)}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:7px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--accent-soft);color:var(--accent-2)}
+/* checkbox */
+.chk{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:2px solid var(--muted);border-radius:6px;cursor:pointer;flex:none;display:grid;place-items:center;transition:background .15s,border-color .15s;margin:0}
+.chk:checked{background:var(--accent);border-color:var(--accent);animation:pop .22s ease}
+.chk:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+@keyframes pop{50%{transform:scale(1.18)}}
+/* backlog */
+.subj{margin-bottom:18px}
+.subj-head{display:flex;align-items:center;gap:9px;font-weight:720;font-size:16px;margin:0 2px 8px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.chapter{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden;box-shadow:var(--shadow)}
+.ch-head{display:flex;align-items:center;gap:10px;padding:11px 14px;flex-wrap:wrap}
+.ch-toggle{border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:650;padding:0;text-align:left;flex:1;min-width:150px}
+.ch-toggle svg{width:15px;height:15px;transition:transform .2s;color:var(--muted)}
+.chapter.closed .ch-toggle svg{transform:rotate(-90deg)}
+.chapter.closed .lec-list{display:none}
+.ch-meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mini{width:80px;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.mini i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.ch-head select{width:auto;padding:4px 8px;font-size:13px;border-radius:8px}
+.lec-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.lec{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);transition:background .15s}
+.lec:last-child{border-bottom:0}
+.lec:hover{background:var(--surface-2)}
+.lec .t{flex:1;min-width:0}
+.lec.done .t{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.lec .d{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.badge{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.p3{background:var(--rose-soft);color:var(--rose)}
+.p2{background:var(--amber-soft);color:var(--amber)}
+.p1{background:var(--line);color:var(--muted)}
+.b-acc{background:var(--accent-soft);color:var(--accent-2)}
+.empty{text-align:center;padding:34px 16px;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+/* planner */
+.plan-inputs{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:10px;align-items:end}
+.note{border-radius:12px;padding:12px 15px;margin-bottom:14px;font-size:14px;border:1px solid}
+.note.ok{background:var(--green-soft);border-color:transparent;color:var(--green)}
+.note.warn{background:var(--amber-soft);border-color:transparent;color:var(--amber)}
+.note.info{background:var(--accent-soft);border-color:transparent;color:var(--accent-2)}
+.note b{font-weight:750}
+.timeline{position:relative}
+.slot{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:stretch}
+.slot .time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:13px;text-align:right}
+.block{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c,var(--accent));border-radius:11px;padding:11px 14px;margin-bottom:8px;box-shadow:var(--shadow);transition:opacity .2s,transform .2s}
+.block.done{opacity:.55}
+.block.done .bt{text-decoration:line-through}
+.block .bt{font-weight:620}
+.block .bs{font-size:13px;color:var(--muted)}
+.block .grow{flex:1;min-width:0}
+.brk{grid-column:2;font-size:12.5px;color:var(--muted);padding:0 0 8px 18px;border-left:2px dashed var(--line);margin-left:6px}
+.sum-row{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;font-size:14px}
+.sum-row b{font-variant-numeric:tabular-nums}
+/* revision */
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{padding:5px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent-2);font-weight:700;font-size:13px}
+.arrow{color:var(--muted)}
+.strip{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;margin-top:4px}
+.day{border:1px solid var(--line);border-radius:10px;padding:7px 2px;text-align:center;font-size:11.5px;color:var(--muted);background:var(--surface-2)}
+.day b{display:block;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.day.today{border-color:var(--accent);background:var(--accent-soft)}
+.day.has b{color:var(--accent-2)}
+.rev{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.rev:last-child{border-bottom:0}
+.rev .grow{flex:1;min-width:0}
+.rev .bt{font-weight:600}
+.rev .bs{font-size:12.5px;color:var(--muted)}
+.overdue{color:var(--rose);font-weight:650}
+.date-h{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 2px}
+.date-h:first-child{margin-top:0}
+/* dashboard extras */
+.subj-row{margin-bottom:13px}
+.subj-row:last-child{margin-bottom:0}
+.subj-row .top-line{display:flex;justify-content:space-between;font-size:14px;gap:10px}
+.subj-row .top-line span:first-child{font-weight:650;display:flex;align-items:center;gap:8px}
+.chart{display:flex;align-items:flex-end;gap:5px;height:150px;padding-top:10px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.col .b{width:100%;max-width:26px;border-radius:6px 6px 3px 3px;background:var(--accent);min-height:3px;transition:height .6s cubic-bezier(.2,.7,.2,1);opacity:.85}
+.col .b.zero{background:var(--line)}
+.col.today .b{opacity:1}
+.col small{font-size:10.5px;color:var(--muted)}
+.next-list{list-style:none;margin:10px 0 0;padding:0}
+.next-list li{display:flex;gap:9px;align-items:center;font-size:14px;padding:5px 0}
+.setup{background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:16px}
+.setup h2{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}
+.setup .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:end}
+.setup .row label{width:180px}
+.ring-wrap{display:flex;align-items:center;gap:18px}
+.ring{--p:0;width:86px;height:86px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none;transition:--p .6s}
+.ring::before{content:"";width:68px;height:68px;border-radius:50%;background:var(--surface);grid-area:1/1}
+.ring span{grid-area:1/1;font-weight:750;font-size:17px;font-variant-numeric:tabular-nums;z-index:1}
+/* focus */
+.timer-card{text-align:center}
+.timer{--p:0;width:250px;height:250px;margin:16px auto 18px;border-radius:50%;background:conic-gradient(var(--tc,var(--accent)) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.timer::before{content:"";width:224px;height:224px;border-radius:50%;background:var(--surface);grid-area:1/1}
+.timer .inner{grid-area:1/1;z-index:1}
+.timer .clock{font-size:54px;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.timer .lbl{color:var(--muted);font-weight:600;font-size:13.5px;margin-top:6px;text-transform:uppercase;letter-spacing:.06em}
+.timer.break{--tc:var(--amber)}
+.timer.running .clock{animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.82}}
+.ctrls{display:flex;gap:10px;justify-content:center}
+.ctrls .btn{min-width:96px}
+.timer-stats{display:flex;justify-content:center;gap:26px;margin-top:18px;font-size:13px;color:var(--muted)}
+.timer-stats b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.custom-len{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;font-size:13px;color:var(--muted)}
+.custom-len input{width:72px;padding:5px 8px}
+.task{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--line)}
+.task:last-of-type{border-bottom:0}
+.task .grow{flex:1;min-width:0}
+.task.done .grow{color:var(--muted);text-decoration:line-through}
+.task .tag{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.task-form{display:flex;gap:8px;margin-top:12px}
+/* settings */
+.set-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.how p{margin:.4em 0;color:var(--ink-2);font-size:14px}
+.how b{color:var(--ink)}
+/* toast */
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:11px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:92vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* responsive */
+@media (max-width:1020px){
+  .form-grid{grid-template-columns:repeat(3,1fr)}
+  .form-grid .btn{grid-column:span 3}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .plan-inputs{grid-template-columns:repeat(2,1fr)}
+  .plan-inputs .btn{grid-column:span 2}
+}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .nav{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;padding:6px;border-right:0;border-top:1px solid var(--line);z-index:20;background:var(--surface)}
+  .brand,.nav-foot{display:none}
+  .nav nav{flex-direction:row;width:100%;justify-content:space-around}
+  .nav-btn{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 4px;position:relative}
+  .nav-btn .pill{position:absolute;top:0;right:2px;margin:0}
+  main{padding-top:18px}
+  .grid2{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr 1fr}
+  .form-grid .btn{grid-column:span 2}
+  .set-grid{grid-template-columns:1fr}
+  .strip{grid-template-columns:repeat(7,1fr)}
+  .slot{grid-template-columns:62px 1fr;gap:8px}
+  .timer{width:220px;height:220px}.timer::before{width:196px;height:196px}.timer .clock{font-size:46px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="nav">
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0f766e"/><path d="M7 20c3-6 6-6 9 0s6 6 9 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="25" cy="10" r="2.6" fill="#fbbf24"/></svg>
+      <div>PrepFlow<small>Backlog → plan → revision</small></div>
+    </div>
+    <nav id="nav">
+      <button class="nav-btn" data-tab="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Dashboard</button>
+      <button class="nav-btn" data-tab="backlog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Backlog</button>
+      <button class="nav-btn" data-tab="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Today's Plan</button>
+      <button class="nav-btn" data-tab="revision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Revision<span class="pill" id="revPill" hidden></span></button>
+      <button class="nav-btn" data-tab="focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Focus</button>
+      <button class="nav-btn" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+    </nav>
+    <div class="nav-foot" id="navFoot"></div>
+  </aside>
+
+  <main>
+    <header class="top"><h1 id="pageTitle">Dashboard</h1><p id="pageSub"></p></header>
+
+    <!-- DASHBOARD -->
+    <section class="tab" id="tab-dashboard">
+      <div id="setup"></div>
+      <div class="stats" id="stats"></div>
+      <div class="grid2">
+        <div class="card"><h3>Today's target</h3><div id="todayTarget"></div></div>
+        <div class="card"><h3>Pace check</h3><div id="paceCard"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Subject progress</h3><div id="subjProgress"></div></div>
+        <div class="card"><h3>Last 14 days <span class="muted small">· minutes in Focus mode</span></h3><div id="chart"></div></div>
+      </div>
+    </section>
+
+    <!-- BACKLOG -->
+    <section class="tab" id="tab-backlog">
+      <form class="card" id="addForm" autocomplete="off">
+        <h3>Add pending lectures</h3>
+        <div class="form-grid">
+          <label class="f">Subject<input type="text" id="aSubject" list="dlSubjects" placeholder="Physics" required></label>
+          <label class="f">Chapter<input type="text" id="aChapter" list="dlChapters" placeholder="Rotational Motion" required></label>
+          <label class="f">No. of lectures<input type="number" id="aCount" min="1" max="60" value="1" required></label>
+          <label class="f">Mins each<input type="number" id="aDur" min="5" max="600" value="90" required></label>
+          <label class="f">Priority<select id="aPri"><option value="3">High</option><option value="2" selected>Medium</option><option value="1">Low</option></select></label>
+          <label class="f">Lecture name <span class="muted">(optional)</span><input type="text" id="aName" placeholder="e.g. Moment of inertia"></label>
+          <button class="btn primary" type="submit">Add to backlog</button>
+        </div>
+        <datalist id="dlSubjects"></datalist><datalist id="dlChapters"></datalist>
+      </form>
+      <div class="toolbar">
+        <select id="fSubject" aria-label="Filter subject"><option value="">All subjects</option></select>
+        <div class="seg" id="fStatus"><button type="button" data-v="pending" class="on">Pending</button><button type="button" data-v="all">All</button><button type="button" data-v="done">Completed</button></div>
+        <input type="search" id="fSearch" placeholder="Search chapters or lectures…">
+        <span class="muted small" id="backlogSummary" style="margin-left:auto"></span>
+      </div>
+      <div id="backlogList"></div>
+    </section>
+
+    <!-- PLANNER -->
+    <section class="tab" id="tab-planner">
+      <div class="card">
+        <div class="plan-inputs">
+          <label class="f">Study hours today<input type="number" id="pHours" min="0.5" max="16" step="0.5"></label>
+          <label class="f">Start time<input type="time" id="pStart"></label>
+          <label class="f">Exam date<input type="date" id="pExam"></label>
+          <label class="f">Lecture pace<select id="pPace"><option value="1">1.0× (just watching)</option><option value="1.25">1.25× (with notes)</option><option value="1.5">1.5× (notes + questions)</option></select></label>
+          <button class="btn primary" id="regen" type="button">Regenerate plan</button>
+        </div>
+      </div>
+      <div id="planNote"></div>
+      <div class="sum-row" id="planSum"></div>
+      <div id="planList" class="timeline"></div>
+    </section>
+
+    <!-- REVISION -->
+    <section class="tab" id="tab-revision">
+      <div class="card">
+        <h3>How it works</h3>
+        <div class="chips"><span class="muted small">Finish a lecture</span><span class="arrow">→</span><span class="chip">Day 1</span><span class="chip">Day 3</span><span class="chip">Day 7</span><span class="chip">Day 14</span><span class="muted small">· each revision ≈ 20% of the lecture's length (min 10 min). Due revisions go to the top of your daily plan.</span></div>
+      </div>
+      <div class="card"><h3>Next 14 days</h3><div class="strip" id="revStrip"></div></div>
+      <div class="grid2">
+        <div class="card"><h3>Due now <span class="muted" id="dueCount"></span></h3><div id="revDue"></div></div>
+        <div class="card"><h3>Coming up</h3><div id="revUpcoming"></div></div>
+      </div>
+    </section>
+
+    <!-- FOCUS -->
+    <section class="tab" id="tab-focus">
+      <div class="grid2">
+        <div class="card timer-card">
+          <div class="seg" id="modeSeg">
+            <button type="button" data-kind="focus" data-min="25" class="on">Focus 25</button>
+            <button type="button" data-kind="focus" data-min="50">Focus 50</button>
+            <button type="button" data-kind="break" data-min="5">Break 5</button>
+            <button type="button" data-kind="break" data-min="15">Break 15</button>
+          </div>
+          <div class="timer" id="timer"><div class="inner"><div class="clock" id="clock">25:00</div><div class="lbl" id="clockLbl">Focus</div></div></div>
+          <div class="ctrls">
+            <button class="btn primary" id="tStart" type="button">Start</button>
+            <button class="btn" id="tReset" type="button">Reset</button>
+            <button class="btn ghost" id="tSkip" type="button">Skip</button>
+          </div>
+          <div class="custom-len">Custom <input type="number" id="tCustom" min="1" max="180" placeholder="min"> <button class="btn sm" id="tCustomSet" type="button">Set</button></div>
+          <div class="timer-stats">
+            <div><b id="fsToday">0m</b>focused today</div>
+            <div><b id="fsSessions">0</b>sessions</div>
+            <div><b id="fsStreak">0</b>day streak</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Today's checklist</h3>
+          <div id="checklist"></div>
+          <form class="task-form" id="taskForm" autocomplete="off">
+            <input type="text" id="taskInput" placeholder="Add a task (e.g. 30 PYQs on Electrostatics)" maxlength="140">
+            <button class="btn" type="submit">Add</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="tab" id="tab-settings">
+      <form class="card" id="setForm">
+        <h3>Your exam</h3>
+        <div class="set-grid">
+          <label class="f">Exam<select id="sExam"><option>JEE Main</option><option>JEE Advanced</option><option>NEET UG</option><option>Board exams</option><option>Other</option></select></label>
+          <label class="f">Exam date<input type="date" id="sDate"></label>
+          <label class="f">Default study hours / day<input type="number" id="sHours" min="0.5" max="16" step="0.5"></label>
+        </div>
+        <p class="muted small" style="margin:12px 0 0">Changes save automatically. Your data never leaves this browser.</p>
+      </form>
+      <div class="card">
+        <h3>Your data</h3>
+        <div class="btn-row">
+          <button class="btn" id="exportBtn" type="button">Export backup (.json)</button>
+          <button class="btn" id="importBtn" type="button">Import backup</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+          <button class="btn" id="sampleBtn" type="button">Load sample data</button>
+          <button class="btn danger" id="resetBtn" type="button">Reset everything</button>
+        </div>
+        <p class="muted small" style="margin:12px 0 0" id="storageInfo"></p>
+      </div>
+      <div class="card how">
+        <h3>How PrepFlow plans your day</h3>
+        <p><b>1. Revisions first.</b> Anything due or overdue goes to the top, capped at ~35% of your time so new lectures keep moving. In the final stretch before the exam (last 15% of days, up to 30), revision gets the whole day.</p>
+        <p><b>2. Then lectures, by priority.</b> High before Medium before Low. Chapters you've already started come before new ones, lectures within a chapter stay in order, and the plan alternates subjects when priorities tie.</p>
+        <p><b>3. Realistic time.</b> Lecture time is multiplied by your pace (pausing, notes, questions), and short breaks are added between blocks.</p>
+        <p><b>4. Pace check.</b> PrepFlow works out the daily hours you need to clear your backlog before your revision window starts, and warns you early if you're behind.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- constants & helpers ---------- */
+const KEY = 'prepflow:v1';
+const INTERVALS = [1, 3, 7, 14];
+const PRI = {3: 'High', 2: 'Medium', 1: 'Low'};
+const LECTURE_SHARE = 0.75;   // share of daily time assumed to go to new lectures in the long run
+const REV_CAP = 0.35;         // max share of a normal day spent on due revisions
+const SUBJ_COLORS = {physics:'#2563eb', chemistry:'#059669', mathematics:'#7c3aed', maths:'#7c3aed', math:'#7c3aed', biology:'#e11d48', botany:'#16a34a', zoology:'#db2777'};
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return ymd(d); };
+const diffDays = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
+const fmtMin = m => { m = Math.round(m); if (m < 60) return m + 'm'; const h = Math.floor(m / 60), r = m % 60; return r ? `${h}h ${r}m` : `${h}h`; };
+const fmtDate = s => { const dd = diffDays(today(), s); if (dd === 0) return 'Today'; if (dd === 1) return 'Tomorrow'; if (dd === -1) return 'Yesterday'; return parseD(s).toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'}); };
+const subjColor = s => { const k = s.trim().toLowerCase(); if (SUBJ_COLORS[k]) return SUBJ_COLORS[k]; let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 55% 48%)`; };
+const chKey = l => l.subject + '\u0000' + l.chapter;
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+
+/* ---------- state ---------- */
+const fresh = () => ({v: 1, seq: 0, settings: {exam: 'JEE Main', examDate: '', hours: 6, start: '09:00', pace: 1.25}, lectures: [], revisions: [], plans: {}, tasks: {}, log: {}});
+let S = load();
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { const d = JSON.parse(raw), f = fresh(); return {...f, ...d, settings: {...f.settings, ...(d.settings || {})}}; }
+  } catch (e) {}
+  return fresh();
+}
+let storageWarned = false;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { if (!storageWarned) { toast("Browser storage is unavailable — changes won't be saved"); storageWarned = true; } }
+}
+function logAdd(field, n, date = today()) {
+  const L = S.log[date] || (S.log[date] = {lec: 0, rev: 0, sec: 0, sessions: 0});
+  L[field] = Math.max(0, (L[field] || 0) + n);
+}
+const lecById = id => S.lectures.find(l => l.id === id);
+const revById = id => S.revisions.find(r => r.id === id);
+const lecMin = l => Math.round(l.duration * S.settings.pace);
+const revMin = r => { const l = lecById(r.lid); return l ? Math.max(10, Math.round(l.duration * 0.2)) : 10; };
+
+/* ---------- domain actions ---------- */
+function addLectures({subject, chapter, count, duration, priority, name}) {
+  let n = S.lectures.filter(l => l.subject === subject && l.chapter === chapter).length;
+  for (let i = 0; i < count; i++) {
+    n++;
+    const title = (name && count === 1) ? name : `${name || 'Lecture'} ${n}`;
+    S.lectures.push({id: uid(), subject, chapter, title, duration, priority, done: false, doneAt: null, order: ++S.seq});
+  }
+}
+function completeLecture(l, date) {
+  l.done = true; l.doneAt = date; logAdd('lec', 1, date);
+  INTERVALS.forEach(iv => S.revisions.push({id: uid(), lid: l.id, interval: iv, due: addDays(date, iv), done: false, doneAt: null}));
+}
+function setLectureDone(id, done) {
+  const l = lecById(id); if (!l || l.done === done) return;
+  if (done) { completeLecture(l, today()); toast(`Done! Revisions scheduled for Day ${INTERVALS.join(', ')}`); }
+  else {
+    if (l.doneAt) logAdd('lec', -1, l.doneAt);
+    l.done = false; l.doneAt = null;
+    S.revisions = S.revisions.filter(r => r.lid !== id);
+  }
+}
+function setRevDone(id, done) {
+  const r = revById(id); if (!r || r.done === done) return;
+  if (done) { r.done = true; r.doneAt = today(); logAdd('rev', 1); }
+  else { if (r.doneAt) logAdd('rev', -1, r.doneAt); r.done = false; r.doneAt = null; }
+}
+function deleteLecture(id) {
+  S.lectures = S.lectures.filter(l => l.id !== id);
+  S.revisions = S.revisions.filter(r => r.lid !== id);
+}
+
+/* ---------- forecasting ---------- */
+const reserveDays = dl => Math.max(0, Math.min(30, Math.round(dl * 0.15)));
+function forecast() {
+  const pending = S.lectures.filter(l => !l.done);
+  const remain = pending.reduce((s, l) => s + lecMin(l), 0);
+  const dailyLec = S.settings.hours * 60 * LECTURE_SHARE;
+  const daysToClear = remain ? Math.ceil(remain / dailyLec) : 0;
+  const f = {remain, pendingCount: pending.length, daysToClear, clearDate: addDays(today(), daysToClear)};
+  if (S.settings.examDate) {
+    const dl = diffDays(today(), S.settings.examDate);
+    f.daysLeft = dl; f.reserve = reserveDays(dl);
+    f.studyDays = Math.max(1, dl - f.reserve);
+    f.reqHours = remain / f.studyDays / LECTURE_SHARE / 60;
+    f.onTrack = f.reqHours <= S.settings.hours + 1e-9;
+    f.finalPhase = dl >= 0 && dl <= f.reserve;
+  }
+  return f;
+}
+
+/* ---------- planner ---------- */
+function pickLectures(budget) {
+  const queues = new Map();
+  S.lectures.filter(l => !l.done).sort((a, b) => a.order - b.order).forEach(l => {
+    const k = chKey(l); if (!queues.has(k)) queues.set(k, []); queues.get(k).push(l);
+  });
+  const started = new Set(S.lectures.filter(l => l.done).map(chKey));
+  const picked = []; let used = 0, last = null;
+  for (;;) {
+    const heads = [...queues.values()].filter(q => q.length).map(q => q[0]);
+    if (!heads.length) break;
+    heads.sort((a, b) => b.priority - a.priority || (started.has(chKey(b)) - started.has(chKey(a))) || a.order - b.order);
+    const top = heads[0].priority;
+    let next = heads.find(h => h.priority === top && h.subject !== last) || heads[0];
+    if (used + lecMin(next) > budget) {
+      next = heads.find(h => used + lecMin(h) <= budget);
+      if (!next) {
+        // one long lecture that's bigger than the remaining day: still schedule it if the day is otherwise empty
+        if (!picked.length && budget >= 45) picked.push(heads[0]);
+        break;
+      }
+    }
+    picked.push(next); used += lecMin(next); last = next.subject;
+    queues.get(chKey(next)).shift(); started.add(chKey(next));
+  }
+  return picked;
+}
+function isItemDone(it) {
+  const ref = it.kind === 'lec' ? lecById(it.ref) : revById(it.ref);
+  return !!(ref && ref.done);
+}
+function itemExists(it) { return it.kind === 'lec' ? !!lecById(it.ref) : !!(revById(it.ref) && lecById(revById(it.ref).lid)); }
+function buildPlan() {
+  const t = today(), budget = Math.round(S.settings.hours * 60);
+  const old = (S.plans[t] && S.plans[t].items) || [];
+  const items = old.filter(i => itemExists(i) && isItemDone(i));   // keep what's already finished today
+  let used = items.reduce((s, i) => s + i.min, 0);
+  let revUsed = items.filter(i => i.kind === 'rev').reduce((s, i) => s + i.min, 0);
+  const have = new Set(items.map(i => i.ref));
+  const f = forecast();
+  const revCap = f.finalPhase ? budget : Math.round(budget * REV_CAP);
+  const due = S.revisions.filter(r => !r.done && r.due <= t && !have.has(r.id) && lecById(r.lid))
+    .sort((a, b) => a.due.localeCompare(b.due) || a.interval - b.interval);
+  let deferred = 0;
+  for (const r of due) {
+    const m = revMin(r);
+    if (revUsed + m > revCap || used + m > budget) { deferred++; continue; }
+    items.push({kind: 'rev', ref: r.id, min: m}); used += m; revUsed += m;
+  }
+  if (!f.finalPhase) pickLectures(budget - used).forEach(l => { items.push({kind: 'lec', ref: l.id, min: lecMin(l)}); used += lecMin(l); });
+  S.plans[t] = {items, deferred, budget, at: Date.now()};
+  // keep storage small: drop plans older than 30 days
+  Object.keys(S.plans).forEach(d => { if (diffDays(d, t) > 30) delete S.plans[d]; });
+  save();
+}
+function todayPlan() {
+  const t = today();
+  if (!S.plans[t]) buildPlan();
+  const p = S.plans[t];
+  return {...p, items: p.items.filter(itemExists)};
+}
+function itemInfo(it) {
+  if (it.kind === 'lec') { const l = lecById(it.ref); return {title: l.title, sub: `${l.subject} · ${l.chapter}`, color: subjColor(l.subject), tag: PRI[l.priority] + ' priority', cls: 'p' + l.priority}; }
+  const r = revById(it.ref), l = lecById(r.lid);
+  const late = diffDays(r.due, today());
+  return {title: `Revise: ${l.title}`, sub: `${l.subject} · ${l.chapter}`, color: subjColor(l.subject), tag: `Day ${r.interval} revision${late > 0 ? ` · ${late}d late` : ''}`, cls: 'b-acc'};
+}
+function toggleItem(kind, ref, done) { kind === 'lec' ? setLectureDone(ref, done) : setRevDone(ref, done); }
+
+/* ---------- streak ---------- */
+function activeDay(d) { const L = S.log[d]; return !!L && (L.lec > 0 || L.rev > 0 || L.sec >= 600); }
+function streak() {
+  let d = today(), n = 0;
+  if (!activeDay(d)) d = addDays(d, -1);
+  while (activeDay(d)) { n++; d = addDays(d, -1); }
+  return n;
+}
+
+/* ---------- UI: navigation ---------- */
+const TITLES = {
+  dashboard: ['Dashboard', 'Your preparation at a glance.'],
+  backlog: ['Backlog', 'Every lecture you still owe yourself, in one place.'],
+  planner: ["Today's Plan", 'A realistic schedule built from your backlog and due revisions.'],
+  revision: ['Revision', 'Spaced repetition so what you studied stays studied.'],
+  focus: ['Focus', 'One timer, one checklist, no distractions.'],
+  settings: ['Settings', 'Exam details and your data.']
+};
+let tab = 'dashboard';
+function go(t) {
+  if (!TITLES[t]) t = 'dashboard';
+  tab = t;
+  $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  $$('.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + t));
+  $('#pageTitle').textContent = TITLES[t][0]; $('#pageSub').textContent = TITLES[t][1];
+  if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
+  render(); window.scrollTo({top: 0});
+}
+$('#nav').addEventListener('click', e => { const b = e.target.closest('.nav-btn'); if (b) go(b.dataset.tab); });
+window.addEventListener('hashchange', () => go(location.hash.slice(1)));
+
+let toastT;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
+
+/* ---------- render ---------- */
+function render() {
+  renderChrome();
+  ({dashboard: renderDashboard, backlog: renderBacklog, planner: renderPlanner, revision: renderRevision, focus: renderFocus, settings: renderSettings})[tab]();
+}
+function renderChrome() {
+  const t = today();
+  const dueN = S.revisions.filter(r => !r.done && r.due <= t && lecById(r.lid)).length;
+  const pill = $('#revPill'); pill.hidden = !dueN; pill.textContent = dueN;
+  const f = forecast();
+  $('#navFoot').innerHTML = S.settings.examDate
+    ? (f.daysLeft >= 0 ? `<b>${f.daysLeft}</b>days to ${esc(S.settings.exam)}` : `<b>—</b>${esc(S.settings.exam)} date has passed`)
+    : `<b>—</b>Set your exam date in Settings`;
+}
+
+function renderDashboard() {
+  const t = today(), f = forecast();
+  const total = S.lectures.length, done = total - f.pendingCount;
+  const revDueSoFar = S.revisions.filter(r => r.due <= t && lecById(r.lid));
+  const revDone = revDueSoFar.filter(r => r.done).length;
+  const overdue = revDueSoFar.filter(r => !r.done && r.due < t).length;
+  const L = S.log[t] || {sec: 0, sessions: 0};
+
+  $('#setup').innerHTML = (!total || !S.settings.examDate) ? `
+    <div class="setup">
+      <h2>${total ? 'One more step' : 'Turn your backlog into a plan'}</h2>
+      <div class="muted">${total ? 'Add your exam date so PrepFlow can check whether you are on pace.' : 'Add your exam date and daily study hours, then list the lectures you are behind on. Or load sample data to look around first.'}</div>
+      <div class="row">
+        <label class="f">Exam<select id="qExam">${['JEE Main','JEE Advanced','NEET UG','Board exams','Other'].map(x => `<option ${x === S.settings.exam ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+        <label class="f">Exam date<input type="date" id="qDate" value="${S.settings.examDate}" min="${t}"></label>
+        <label class="f">Study hours / day<input type="number" id="qHours" min="0.5" max="16" step="0.5" value="${S.settings.hours}"></label>
+        <button class="btn primary" id="qSave" type="button">Save</button>
+        ${total ? '' : '<button class="btn" id="qSample" type="button">Load sample data</button>'}
+      </div>
+    </div>` : '';
+
+  $('#stats').innerHTML = `
+    <div class="stat"><div class="k">Lectures done</div><div class="v">${done}<span> / ${total}</span></div><div class="bar"><i style="width:${pct(done, total)}%"></i></div></div>
+    <div class="stat"><div class="k">Backlog left</div><div class="v">${fmtMin(f.remain)}</div><div class="s">${f.pendingCount} lecture${f.pendingCount === 1 ? '' : 's'} at ${S.settings.pace}× pace</div></div>
+    <div class="stat"><div class="k">Revisions</div><div class="v">${revDone}<span> / ${revDueSoFar.length}</span></div><div class="s">${overdue ? `<span class="overdue">${overdue} overdue</span>` : 'All caught up'}</div></div>
+    <div class="stat"><div class="k">Focus today</div><div class="v">${fmtMin((L.sec || 0) / 60)}</div><div class="s">${L.sessions || 0} session${L.sessions === 1 ? '' : 's'} · ${streak()}-day streak</div></div>`;
+
+  // today target
+  if (!total) { $('#todayTarget').innerHTML = `<div class="empty"><b>No plan yet</b>Add lectures to your backlog to get a daily plan.</div>`; }
+  else {
+    const p = todayPlan();
+    const planMin = p.items.reduce((s, i) => s + i.min, 0);
+    const doneMin = p.items.filter(isItemDone).reduce((s, i) => s + i.min, 0);
+    const nextItems = p.items.filter(i => !isItemDone(i)).slice(0, 3);
+    $('#todayTarget').innerHTML = `
+      <div class="ring-wrap"><div class="ring" style="--p:${pct(doneMin, planMin)}"><span>${pct(doneMin, planMin)}%</span></div>
+      <div><div style="font-weight:700;font-size:17px">${fmtMin(doneMin)} of ${fmtMin(planMin)}</div><div class="muted small">${p.items.filter(isItemDone).length} of ${p.items.length} blocks finished</div></div></div>
+      ${nextItems.length ? `<ul class="next-list">${nextItems.map(i => { const x = itemInfo(i); return `<li><span class="dot" style="background:${x.color}"></span><span style="flex:1">${esc(x.title)} <span class="muted small">· ${esc(x.sub)}</span></span><span class="muted small">${fmtMin(i.min)}</span></li>`; }).join('')}</ul>` : `<p class="muted" style="margin:12px 0 0">Today's plan is complete. Nice work.</p>`}
+      <button class="btn sm" style="margin-top:10px" type="button" data-go="planner">Open today's plan →</button>`;
+  }
+
+  // pace
+  let pace;
+  if (!total) pace = `<p class="muted" style="margin:0">Add your backlog to see when you'll clear it.</p>`;
+  else if (!f.pendingCount) pace = `<div class="note ok" style="margin:0"><b>Backlog cleared.</b> Everything left is revision. Keep your revision queue at zero.</div>`;
+  else if (!S.settings.examDate) pace = `<p style="margin:0">At <b>${S.settings.hours} h/day</b> you'll clear the backlog in about <b>${f.daysToClear} days</b> (${fmtDate(f.clearDate)}).</p><p class="muted small">Add your exam date to check that against your deadline.</p>`;
+  else if (f.daysLeft < 0) pace = `<p class="muted" style="margin:0">Your exam date has passed. Update it in Settings.</p>`;
+  else {
+    const revStart = addDays(S.settings.examDate, -f.reserve);
+    pace = `<div class="note ${f.onTrack ? 'ok' : 'warn'}" style="margin:0 0 10px">${f.onTrack
+      ? `<b>On track.</b> You need about <b>${f.reqHours.toFixed(1)} h/day</b> to clear the backlog by ${fmtDate(revStart)}, and you've planned ${S.settings.hours} h.`
+      : `<b>Behind pace.</b> Clearing the backlog by ${fmtDate(revStart)} needs about <b>${f.reqHours.toFixed(1)} h/day</b>. You've planned ${S.settings.hours} h. Add hours, or set low-value chapters to Low priority and skip them.`}</div>
+      <div class="small muted">At your current hours: backlog clear by <b>${fmtDate(f.clearDate)}</b> · final revision window: last <b>${f.reserve} days</b> before the exam${f.finalPhase ? ' (you are in it now)' : ''}.</div>`;
+  }
+  $('#paceCard').innerHTML = pace;
+
+  // subjects
+  const subs = [...new Set(S.lectures.map(l => l.subject))];
+  $('#subjProgress').innerHTML = subs.length ? subs.map(s => {
+    const ls = S.lectures.filter(l => l.subject === s), d = ls.filter(l => l.done).length;
+    const left = ls.filter(l => !l.done).reduce((a, l) => a + lecMin(l), 0);
+    return `<div class="subj-row"><div class="top-line"><span><span class="dot" style="background:${subjColor(s)}"></span>${esc(s)}</span><span class="muted small">${d}/${ls.length} · ${fmtMin(left)} left</span></div><div class="bar"><i style="width:${pct(d, ls.length)}%;background:${subjColor(s)}"></i></div></div>`;
+  }).join('') : `<p class="muted" style="margin:0">Subjects show up here once you add lectures.</p>`;
+
+  // chart
+  const days = [...Array(14)].map((_, i) => addDays(t, i - 13));
+  const mins = days.map(d => Math.round(((S.log[d] || {}).sec || 0) / 60));
+  const max = Math.max(60, ...mins);
+  $('#chart').innerHTML = `<div class="chart">${days.map((d, i) => {
+    const Lg = S.log[d] || {};
+    return `<div class="col ${d === t ? 'today' : ''}" title="${fmtDate(d)}: ${fmtMin(mins[i])} focused · ${Lg.lec || 0} lectures · ${Lg.rev || 0} revisions"><div class="b ${mins[i] ? '' : 'zero'}" style="height:${Math.max(2, mins[i] / max * 100)}%"></div><small>${parseD(d).getDate()}</small></div>`;
+  }).join('')}</div>`;
+}
+
+/* backlog */
+let fStatus = 'pending';
+const closed = new Set();
+function renderBacklog() {
+  const subs = [...new Set(S.lectures.map(l => l.subject))];
+  $('#dlSubjects').innerHTML = [...new Set([...subs, 'Physics', 'Chemistry', 'Mathematics', 'Biology'])].map(s => `<option value="${esc(s)}">`).join('');
+  updateChapterList();
+  const fsel = $('#fSubject'), cur = fsel.value;
+  fsel.innerHTML = `<option value="">All subjects</option>` + subs.map(s => `<option ${s === cur ? 'selected' : ''}>${esc(s)}</option>`).join('');
+  const fs = fsel.value, q = $('#fSearch').value.trim().toLowerCase();
+  const f = forecast();
+  $('#backlogSummary').textContent = S.lectures.length ? `${f.pendingCount} pending · ${fmtMin(f.remain)} of work` : '';
+
+  if (!S.lectures.length) { $('#backlogList').innerHTML = `<div class="card empty"><b>Your backlog is empty</b>Add the lectures you're behind on above, a whole chapter at a time. Example: Physics, Rotational Motion, 8 lectures, 90 min each.</div>`; return; }
+  let html = '';
+  for (const s of subs) {
+    if (fs && s !== fs) continue;
+    const chapters = [...new Set(S.lectures.filter(l => l.subject === s).map(l => l.chapter))];
+    let sHtml = '';
+    for (const c of chapters) {
+      const all = S.lectures.filter(l => l.subject === s && l.chapter === c).sort((a, b) => a.order - b.order);
+      const matchCh = !q || c.toLowerCase().includes(q);
+      const shown = all.filter(l => (fStatus === 'all' || (fStatus === 'done') === l.done) && (matchCh || l.title.toLowerCase().includes(q)));
+      if (!shown.length) continue;
+      const d = all.filter(l => l.done).length, k = s + '\u0000' + c;
+      const pris = new Set(all.map(l => l.priority)); const chPri = pris.size === 1 ? [...pris][0] : '';
+      const left = all.filter(l => !l.done).reduce((a, l) => a + lecMin(l), 0);
+      sHtml += `<div class="chapter ${closed.has(k) ? 'closed' : ''}" data-k="${esc(k)}">
+        <div class="ch-head">
+          <button class="ch-toggle" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>${esc(c)}</button>
+          <span class="ch-meta">${d}/${all.length} · ${left ? fmtMin(left) + ' left' : 'complete'}</span>
+          <span class="mini"><i style="width:${pct(d, all.length)}%;background:${subjColor(s)}"></i></span>
+          <select class="ch-pri" aria-label="Chapter priority">${chPri ? '' : '<option value="" selected>Mixed</option>'}${[3, 2, 1].map(p => `<option value="${p}" ${p === chPri ? 'selected' : ''}>${PRI[p]}</option>`).join('')}</select>
+          <button class="icon-btn ch-add" type="button" title="Add one more lecture to this chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="icon-btn ch-del" type="button" title="Delete chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+        </div>
+        <ul class="lec-list">${shown.map(l => `<li class="lec ${l.done ? 'done' : ''}" data-id="${l.id}">
+          <input type="checkbox" class="chk lec-chk" ${l.done ? 'checked' : ''} aria-label="Mark ${esc(l.title)} complete">
+          <span class="t">${esc(l.title)}${l.done ? ` <span class="muted small">· done ${fmtDate(l.doneAt).toLowerCase()}</span>` : ''}</span>
+          <span class="badge p${l.priority}">${PRI[l.priority]}</span>
+          <span class="d">${l.duration} min</span>
+          <button class="icon-btn lec-del" type="button" title="Delete lecture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </li>`).join('')}</ul></div>`;
+    }
+    if (sHtml) html += `<div class="subj"><div class="subj-head"><span class="dot" style="background:${subjColor(s)}"></span>${esc(s)}</div>${sHtml}</div>`;
+  }
+  $('#backlogList').innerHTML = html || `<div class="card empty"><b>Nothing here</b>${fStatus === 'pending' ? 'No pending lectures match. You might be all caught up.' : 'No lectures match this filter.'}</div>`;
+}
+function updateChapterList() {
+  const s = $('#aSubject').value.trim();
+  $('#dlChapters').innerHTML = [...new Set(S.lectures.filter(l => !s || l.subject.toLowerCase() === s.toLowerCase()).map(l => l.chapter))].map(c => `<option value="${esc(c)}">`).join('');
+}
+$('#aSubject').addEventListener('input', updateChapterList);
+$('#addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  let subject = $('#aSubject').value.trim(), chapter = $('#aChapter').value.trim();
+  const count = Math.min(60, Math.max(1, parseInt($('#aCount').value, 10) || 1));
+  const duration = Math.min(600, Math.max(5, parseInt($('#aDur').value, 10) || 60));
+  if (!subject || !chapter) return;
+  // reuse existing casing so "physics" and "Physics" don't split
+  const exS = S.lectures.find(l => l.subject.toLowerCase() === subject.toLowerCase()); if (exS) subject = exS.subject;
+  const exC = S.lectures.find(l => l.subject === subject && l.chapter.toLowerCase() === chapter.toLowerCase()); if (exC) chapter = exC.chapter;
+  addLectures({subject, chapter, count, duration, priority: +$('#aPri').value, name: $('#aName').value.trim()});
+  save(); toast(`Added ${count} lecture${count > 1 ? 's' : ''} to ${chapter}`);
+  $('#aChapter').value = ''; $('#aName').value = ''; $('#aCount').value = 1; $('#aChapter').focus();
+  render();
+});
+$('#fSubject').addEventListener('change', renderBacklog);
+$('#fSearch').addEventListener('input', renderBacklog);
+$('#fStatus').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fStatus = b.dataset.v; $$('#fStatus button').forEach(x => x.classList.toggle('on', x === b)); renderBacklog(); });
+$('#backlogList').addEventListener('click', e => {
+  const ch = e.target.closest('.chapter'); if (!ch) return;
+  const [s, c] = ch.dataset.k.split('\u0000');
+  if (e.target.closest('.ch-toggle')) { closed.has(ch.dataset.k) ? closed.delete(ch.dataset.k) : closed.add(ch.dataset.k); ch.classList.toggle('closed'); return; }
+  if (e.target.closest('.ch-del')) {
+    const n = S.lectures.filter(l => l.subject === s && l.chapter === c).length;
+    if (!confirm(`Delete "${c}" and its ${n} lecture${n > 1 ? 's' : ''}? Their revisions will be removed too.`)) return;
+    S.lectures.filter(l => l.subject === s && l.chapter === c).forEach(l => deleteLecture(l.id));
+    save(); render(); toast('Chapter deleted'); return;
+  }
+  if (e.target.closest('.ch-add')) {
+    const ls = S.lectures.filter(l => l.subject === s && l.chapter === c), lastL = ls[ls.length - 1];
+    addLectures({subject: s, chapter: c, count: 1, duration: lastL.duration, priority: lastL.priority, name: ''});
+    closed.delete(ch.dataset.k); save(); render(); toast('Lecture added'); return;
+  }
+  const li = e.target.closest('.lec');
+  if (li && e.target.closest('.lec-del')) { deleteLecture(li.dataset.id); save(); render(); }
+});
+$('#backlogList').addEventListener('change', e => {
+  if (e.target.classList.contains('lec-chk')) { setLectureDone(e.target.closest('.lec').dataset.id, e.target.checked); save(); render(); }
+  if (e.target.classList.contains('ch-pri') && e.target.value) {
+    const [s, c] = e.target.closest('.chapter').dataset.k.split('\u0000');
+    S.lectures.forEach(l => { if (l.subject === s && l.chapter === c) l.priority = +e.target.value; });
+    save(); render(); toast(`${c} set to ${PRI[e.target.value]} priority`);
+  }
+});
+
+/* planner */
+function renderPlanner() {
+  $('#pHours').value = S.settings.hours; $('#pStart').value = S.settings.start; $('#pExam').value = S.settings.examDate; $('#pPace').value = String(S.settings.pace);
+  if (!S.lectures.length) { $('#planNote').innerHTML = ''; $('#planSum').innerHTML = ''; $('#planList').innerHTML = `<div class="card empty"><b>Nothing to plan yet</b>Add lectures to your backlog and PrepFlow will build today's schedule.<br><br><button class="btn primary" type="button" data-go="backlog">Go to backlog</button></div>`; return; }
+  const p = todayPlan(), f = forecast();
+  const planMin = p.items.reduce((s, i) => s + i.min, 0), doneMin = p.items.filter(isItemDone).reduce((s, i) => s + i.min, 0);
+  const notes = [];
+  if (f.finalPhase) notes.push(`<div class="note info"><b>Final revision window.</b> ${f.daysLeft} days to the exam, so today is all revision. New lectures are paused.</div>`);
+  else if (f.reqHours !== undefined && !f.onTrack && f.pendingCount) notes.push(`<div class="note warn"><b>Behind pace:</b> you need ~${f.reqHours.toFixed(1)} h/day to finish the backlog before your revision window. Raise your hours or set low-value chapters to Low priority.</div>`);
+  if (p.deferred) notes.push(`<div class="note warn"><b>${p.deferred} due revision${p.deferred > 1 ? 's' : ''} didn't fit</b> in today's revision time (≈35% of your hours). They stay at the top of the queue for tomorrow.</div>`);
+  if (!p.items.length) notes.push(`<div class="note ok"><b>Nothing left to schedule.</b> No pending lectures or due revisions. Use the time for practice problems.</div>`);
+  $('#planNote').innerHTML = notes.join('');
+  $('#planSum').innerHTML = `<span>Planned <b>${fmtMin(planMin)}</b> of ${fmtMin(S.settings.hours * 60)}</span><span>Done <b>${fmtMin(doneMin)}</b></span><span>${p.items.filter(i => i.kind === 'rev').length} revisions · ${p.items.filter(i => i.kind === 'lec').length} lectures</span>${S.settings.hours * 60 - planMin >= 20 && p.items.length ? `<span class="muted">${fmtMin(S.settings.hours * 60 - planMin)} free: good for PYQs or practice sets</span>` : ''}`;
+  const [h, m] = S.settings.start.split(':').map(Number);
+  let clock = h * 60 + m;
+  const tm = x => { x = ((x % 1440) + 1440) % 1440; const hh = Math.floor(x / 60), mm = x % 60; return `${(hh % 12) || 12}:${pad(mm)} ${hh < 12 ? 'AM' : 'PM'}`; };
+  $('#planList').innerHTML = p.items.map((it, idx) => {
+    const x = itemInfo(it), done = isItemDone(it);
+    const start = clock; clock += it.min;
+    const brk = idx < p.items.length - 1 ? (it.min >= 45 ? 10 : 5) : 0;
+    const row = `<div class="slot"><div class="time">${tm(start)}</div><div class="block ${done ? 'done' : ''}" style="--c:${x.color}">
+      <input type="checkbox" class="chk plan-chk" data-kind="${it.kind}" data-ref="${it.ref}" ${done ? 'checked' : ''} aria-label="Mark complete">
+      <div class="grow"><div class="bt">${esc(x.title)}</div><div class="bs">${esc(x.sub)} · ${fmtMin(it.min)}</div></div>
+      <span class="badge ${x.cls}">${esc(x.tag)}</span></div></div>
+      ${brk ? `<div class="slot"><div></div><div class="brk">${brk} min break</div></div>` : ''}`;
+    clock += brk; return row;
+  }).join('') + (p.items.length ? `<div class="slot"><div class="time">${tm(clock)}</div><div class="muted small" style="padding-top:13px">Done for the day 🎯</div></div>` : '');
+}
+$('#planList').addEventListener('change', e => { if (e.target.classList.contains('plan-chk')) { toggleItem(e.target.dataset.kind, e.target.dataset.ref, e.target.checked); save(); render(); } });
+$('#regen').addEventListener('click', () => { buildPlan(); render(); toast('Plan regenerated from your latest backlog'); });
+function planSetting(key, val) { S.settings[key] = val; buildPlan(); render(); }
+$('#pHours').addEventListener('change', e => { const v = Math.min(16, Math.max(0.5, parseFloat(e.target.value) || 6)); planSetting('hours', v); });
+$('#pStart').addEventListener('change', e => { if (e.target.value) { S.settings.start = e.target.value; save(); render(); } });
+$('#pExam').addEventListener('change', e => planSetting('examDate', e.target.value));
+$('#pPace').addEventListener('change', e => planSetting('pace', parseFloat(e.target.value)));
+
+/* revision */
+function renderRevision() {
+  const t = today();
+  const live = S.revisions.filter(r => lecById(r.lid));
+  $('#revStrip').innerHTML = [...Array(14)].map((_, i) => {
+    const d = addDays(t, i);
+    const n = live.filter(r => !r.done && (i === 0 ? r.due <= d : r.due === d)).length;
+    const dt = parseD(d);
+    return `<div class="day ${i === 0 ? 'today' : ''} ${n ? 'has' : ''}" title="${n} revision(s)${i === 0 ? ' incl. overdue' : ''}">${i === 0 ? 'Today' : dt.toLocaleDateString('en-IN', {weekday: 'short'})}<b>${n}</b>${dt.getDate()}/${dt.getMonth() + 1}</div>`;
+  }).join('');
+  const due = live.filter(r => !r.done && r.due <= t).sort((a, b) => a.due.localeCompare(b.due));
+  const doneToday = live.filter(r => r.done && r.doneAt === t);
+  $('#dueCount').textContent = due.length ? `· ${due.length}` : '';
+  const row = (r, actions) => {
+    const l = lecById(r.lid), late = diffDays(r.due, t);
+    return `<div class="rev" data-id="${r.id}"><span class="dot" style="background:${subjColor(l.subject)}"></span>
+      <div class="grow"><div class="bt">${esc(l.title)} <span class="badge b-acc">Day ${r.interval}</span></div>
+      <div class="bs">${esc(l.subject)} · ${esc(l.chapter)} · ~${revMin(r)} min${late > 0 ? ` · <span class="overdue">${late} day${late > 1 ? 's' : ''} overdue</span>` : ''}</div></div>${actions}</div>`;
+  };
+  $('#revDue').innerHTML = (due.length ? due.map(r => row(r, `<button class="btn sm" data-act="snooze" type="button" title="Move to tomorrow">Tomorrow</button><button class="btn sm primary" data-act="done" type="button">Done</button>`)).join('')
+    : `<div class="empty" style="padding:20px"><b>All caught up</b>${live.length ? 'No revisions due right now.' : 'Complete a lecture and its revisions will appear here.'}</div>`)
+    + (doneToday.length ? `<div class="date-h" style="margin-top:16px">Revised today</div>` + doneToday.map(r => row(r, `<button class="btn sm ghost" data-act="undo" type="button">Undo</button>`)).join('') : '');
+  const up = live.filter(r => !r.done && r.due > t && diffDays(t, r.due) <= 14).sort((a, b) => a.due.localeCompare(b.due) || a.interval - b.interval);
+  if (!up.length) { $('#revUpcoming').innerHTML = `<p class="muted" style="margin:0">Nothing scheduled in the next two weeks.</p>`; return; }
+  let html = '', lastD = '';
+  up.forEach(r => { if (r.due !== lastD) { html += `<div class="date-h">${fmtDate(r.due)}</div>`; lastD = r.due; } html += row(r, `<button class="btn sm ghost" data-act="done" type="button" title="Revised early">Done early</button>`); });
+  $('#revUpcoming').innerHTML = html;
+}
+$('#tab-revision').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.closest('.rev').dataset.id, r = revById(id); if (!r) return;
+  if (b.dataset.act === 'done') { setRevDone(id, true); toast('Revision logged'); }
+  if (b.dataset.act === 'undo') setRevDone(id, false);
+  if (b.dataset.act === 'snooze') { r.due = addDays(today(), 1); toast('Moved to tomorrow'); }
+  save(); render();
+});
+
+/* focus timer */
+const T = {kind: 'focus', len: 1500, left: 1500, running: false, endAt: 0, last: 0, carry: 0, int: null, lastSave: 0};
+let audioCtx = null;
+function beep() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.25, 0.5].forEach(t0 => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+      const s = audioCtx.currentTime + t0; g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.25, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.2);
+      o.start(s); o.stop(s + 0.22);
+    });
+  } catch (e) {}
+}
+function credit(now) {
+  if (T.kind !== 'focus') return;
+  const ms = Math.min(now, T.endAt) - T.last + T.carry;
+  const sec = Math.floor(ms / 1000); T.carry = ms - sec * 1000;
+  if (sec > 0) logAdd('sec', sec);
+  if (now - T.lastSave > 15000) { save(); T.lastSave = now; }
+}
+function tick() {
+  const now = Date.now();
+  credit(now); T.last = now;
+  T.left = Math.max(0, Math.ceil((T.endAt - now) / 1000));
+  drawTimer();
+  if (T.left <= 0) finish();
+}
+function startTimer() {
+  if (T.running) return pauseTimer();
+  if (T.left <= 0) T.left = T.len;
+  T.running = true; T.endAt = Date.now() + T.left * 1000; T.last = Date.now(); T.carry = 0;
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  T.int = setInterval(tick, 250); drawTimer();
+}
+function pauseTimer() { if (!T.running) return; tick(); clearInterval(T.int); T.running = false; save(); drawTimer(); renderFocusStats(); }
+function finish() {
+  clearInterval(T.int); T.running = false;
+  if (T.kind === 'focus') { logAdd('sessions', 1); save(); beep(); toast('Focus session complete. Take a break.'); setMode('break', 5); }
+  else { beep(); toast('Break over. Back to it.'); setMode('focus', 25); }
+  renderFocusStats();
+}
+function setMode(kind, min) {
+  if (T.running) { tick(); clearInterval(T.int); T.running = false; save(); }
+  T.kind = kind; T.len = T.left = Math.round(min * 60);
+  $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.kind === kind && +b.dataset.min === min));
+  drawTimer();
+}
+function drawTimer() {
+  const m = Math.floor(T.left / 60), s = T.left % 60, txt = `${pad(m)}:${pad(s)}`;
+  $('#clock').textContent = txt;
+  $('#clockLbl').textContent = T.kind === 'focus' ? (T.running ? 'Focusing' : 'Focus') : (T.running ? 'On break' : 'Break');
+  const el = $('#timer'); el.style.setProperty('--p', T.len ? ((T.len - T.left) / T.len * 100).toFixed(2) : 0);
+  el.classList.toggle('break', T.kind === 'break'); el.classList.toggle('running', T.running);
+  $('#tStart').textContent = T.running ? 'Pause' : (T.left < T.len ? 'Resume' : 'Start');
+  document.title = T.running ? `${txt} · ${T.kind === 'focus' ? 'Focus' : 'Break'} — PrepFlow` : 'PrepFlow — Turn your lecture backlog into a daily plan';
+  if (T.running && tab === 'focus' && T.kind === 'focus' && T.left % 30 === 0) renderFocusStats();
+}
+function renderFocusStats() {
+  const L = S.log[today()] || {};
+  $('#fsToday').textContent = fmtMin((L.sec || 0) / 60); $('#fsSessions').textContent = L.sessions || 0; $('#fsStreak').textContent = streak();
+}
+$('#tStart').addEventListener('click', startTimer);
+$('#tReset').addEventListener('click', () => { if (T.running) pauseTimer(); T.left = T.len; drawTimer(); });
+$('#tSkip').addEventListener('click', () => { if (T.kind === 'focus') setMode('break', 5); else setMode('focus', 25); renderFocusStats(); });
+$('#modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.kind, +b.dataset.min); });
+$('#tCustomSet').addEventListener('click', () => { const v = parseInt($('#tCustom').value, 10); if (!(v >= 1 && v <= 180)) return toast('Enter 1–180 minutes'); setMode(T.kind, v); $('#tCustom').value = ''; });
+document.addEventListener('keydown', e => { if (tab === 'focus' && e.code === 'Space' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); startTimer(); } });
+window.addEventListener('beforeunload', () => { if (T.running) { credit(Date.now()); save(); } });
+
+function renderFocus() {
+  drawTimer(); renderFocusStats();
+  const t = today(), tasks = S.tasks[t] || [];
+  const planItems = S.lectures.length ? todayPlan().items : [];
+  let html = planItems.map(it => { const x = itemInfo(it), d = isItemDone(it); return `<div class="task ${d ? 'done' : ''}"><input type="checkbox" class="chk" data-kind="${it.kind}" data-ref="${it.ref}" ${d ? 'checked' : ''}><div class="grow">${esc(x.title)}<div class="tag">${esc(x.sub)} · ${fmtMin(it.min)}</div></div></div>`; }).join('');
+  html += tasks.map(k => `<div class="task ${k.done ? 'done' : ''}"><input type="checkbox" class="chk" data-task="${k.id}" ${k.done ? 'checked' : ''}><div class="grow">${esc(k.text)}<div class="tag">Your task</div></div><button class="icon-btn" data-deltask="${k.id}" type="button" title="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`).join('');
+  $('#checklist').innerHTML = html || `<p class="muted" style="margin:0">Your plan items and your own tasks for today show up here.</p>`;
+}
+$('#checklist').addEventListener('change', e => {
+  const c = e.target; if (!c.classList.contains('chk')) return;
+  if (c.dataset.task) { const k = (S.tasks[today()] || []).find(x => x.id === c.dataset.task); if (k) k.done = c.checked; }
+  else toggleItem(c.dataset.kind, c.dataset.ref, c.checked);
+  save(); render();
+});
+$('#checklist').addEventListener('click', e => { const b = e.target.closest('[data-deltask]'); if (!b) return; const t = today(); S.tasks[t] = (S.tasks[t] || []).filter(k => k.id !== b.dataset.deltask); save(); render(); });
+$('#taskForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#taskInput').value.trim(); if (!v) return; const t = today(); (S.tasks[t] = S.tasks[t] || []).push({id: uid(), text: v, done: false}); $('#taskInput').value = ''; save(); render(); });
+
+/* settings */
+function renderSettings() {
+  $('#sExam').value = S.settings.exam; $('#sDate').value = S.settings.examDate; $('#sHours').value = S.settings.hours;
+  let bytes = 0; try { bytes = (localStorage.getItem(KEY) || '').length; } catch (e) {}
+  $('#storageInfo').textContent = `${S.lectures.length} lectures and ${S.revisions.length} revisions stored locally (${(bytes / 1024).toFixed(1)} KB). Export a backup before you clear browser data or switch devices.`;
+}
+$('#sExam').addEventListener('change', e => { S.settings.exam = e.target.value; save(); render(); });
+$('#sDate').addEventListener('change', e => planSetting('examDate', e.target.value));
+$('#sHours').addEventListener('change', e => planSetting('hours', Math.min(16, Math.max(0.5, parseFloat(e.target.value) || 6))));
+$('#exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(S, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `prepflow-backup-${today()}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Backup downloaded');
+});
+$('#importBtn').addEventListener('click', () => $('#importFile').click());
+$('#importFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (!d || !Array.isArray(d.lectures) || !Array.isArray(d.revisions)) throw new Error('bad');
+    if (!confirm('Replace your current data with this backup?')) return;
+    const f = fresh(); S = {...f, ...d, settings: {...f.settings, ...(d.settings || {})}}; save(); render(); toast('Backup restored');
+  } catch (err) { toast("That file isn't a PrepFlow backup"); }
+  e.target.value = '';
+});
+$('#sampleBtn').addEventListener('click', () => { if (S.lectures.length && !confirm('Replace your current data with sample data?')) return; loadSample(); go('dashboard'); toast('Sample data loaded. Explore freely, then Reset to start fresh.'); });
+$('#resetBtn').addEventListener('click', () => { if (!confirm('Delete all lectures, revisions, plans and focus history? This cannot be undone.')) return; S = fresh(); save(); go('dashboard'); toast('Everything cleared'); });
+
+function loadSample() {
+  S = fresh(); const t = today();
+  S.settings.examDate = addDays(t, 75);
+  const add = (subject, chapter, count, dur, pri, doneN, firstAgo) => {
+    addLectures({subject, chapter, count, duration: dur, priority: pri, name: ''});
+    S.lectures.filter(l => l.subject === subject && l.chapter === chapter).slice(0, doneN).forEach((l, i) => completeLecture(l, addDays(t, -(firstAgo - i))));
+  };
+  add('Physics', 'Rotational Motion', 8, 90, 3, 5, 9);
+  add('Physics', 'Electrostatics', 6, 80, 2, 0, 0);
+  add('Chemistry', 'Chemical Bonding', 5, 75, 3, 3, 6);
+  add('Chemistry', 'Thermodynamics', 4, 70, 2, 1, 2);
+  add('Mathematics', 'Definite Integration', 7, 90, 3, 2, 3);
+  add('Mathematics', 'Matrices & Determinants', 4, 60, 1, 0, 0);
+  // revisions that fell due more than a day ago were done on time; recent ones are left due/overdue
+  S.revisions.forEach(r => { if (r.due < addDays(t, -1)) { r.done = true; r.doneAt = r.due; logAdd('rev', 1, r.due); } });
+  logAdd('rev', 0, addDays(t, -1));   // yesterday: a practice-only day (PYQs), no new lectures
+  Object.keys(S.log).forEach(d => { const L = S.log[d]; L.sec = (L.lec * 85 + L.rev * 15) * 60 || 120 * 60; L.sessions = Math.round(L.sec / 1500); });
+  save();
+}
+
+/* global delegation for "go to" buttons + quick setup */
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+  if (e.target.id === 'qSave') {
+    const d = $('#qDate').value, h = parseFloat($('#qHours').value);
+    S.settings.exam = $('#qExam').value; if (d) S.settings.examDate = d; if (h >= 0.5 && h <= 16) S.settings.hours = h;
+    buildPlan(); render(); toast(d ? 'Saved' : 'Saved. Add an exam date to unlock the pace check.');
+    if (!S.lectures.length) setTimeout(() => go('backlog'), 400);
+  }
+  if (e.target.id === 'qSample') { loadSample(); render(); toast('Sample data loaded. Reset it any time in Settings.'); }
+});
+
+/* new day while the tab is open → refresh */
+let lastDay = today();
+setInterval(() => { if (today() !== lastDay) { lastDay = today(); render(); } }, 60000);
+
+go(location.hash.slice(1) || 'dashboard');
+})();
+</script>
+</body>
+</html>
